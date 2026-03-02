@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trol Games</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        /* MENU */
+        #menu {
+            display: block;
+        }
+
+        #menu.hidden {
+            display: none;
+        }
+
+        .menu-buttons {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            padding: 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .menu-btn.kop-munt {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        }
+
+        .menu-btn.kop-munt:hover {
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+        }
+
+        .menu-btn.rekenmachine {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .menu-btn.rekenmachine:hover {
+            background: linear-gradient(135deg, #2980b9 0%, #1e6ba8 100%);
+        }
+
+        .menu-btn.memory {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .menu-btn.memory:hover {
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+        }
+
+        /* TERUG KNOP */
+        .back-btn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 20px;
+            background-color: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .back-btn:hover {
+            background-color: #7f8c8d;
+        }
+
+        /* KOP OF MUNT */
+        #kopmunt {
+            display: none;
+        }
+
+        #kopmunt.active {
+            display: block;
+        }
+
+        .coin {
+            width: 150px;
+            height: 150px;
+            margin: 30px auto;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .coin:hover {
+            transform: scale(1.05);
+        }
+
+        .coin.spinning {
+            animation: spin 0.5s infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .result {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 30px;
+            min-height: 40px;
+            text-align: center;
+        }
+
+        .result.kop {
+            color: #e74c3c;
+        }
+
+        .result.munt {
+            color: #3498db;
+        }
+
+        .info {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+
+        .stats {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+
+        .stats h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            font-weight: 600;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .reset-btn:hover {
+            background-color: #c0392b;
+        }
+
+        /* REKENMACHINE */
+        #rekenmachine {
+            display: none;
+        }
+
+        #rekenmachine.active {
+            display: block;
+        }
+
+        .display {
+            background: #222;
+            color: #0f0;
+            font-size: 32px;
+            padding: 20px;
+            border-radius: 5px;
+            text-align: right;
+            margin-bottom: 20px;
+            min-height: 50px;
+            font-weight: bold;
+            word-wrap: break-word;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button.calc-btn {
+            padding: 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        button.calc-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .num {
+            background: #ecf0f1;
+            color: #333;
+        }
+
+        .num:hover {
+            background: #d5dbdb;
+        }
+
+        .op {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .op:hover {
+            background: #c0392b;
+        }
+
+        .equals {
+            background: #27ae60;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .equals:hover {
+            background: #229954;
+        }
+
+        .clear {
+            background: #3498db;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .clear:hover {
+            background: #2980b9;
+        }
+
+        /* MEMORY GAME */
+        #memory {
+            display: none;
+        }
+
+        #memory.active {
+            display: block;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+
+        .player {
+            text-align: center;
+        }
+
+        .player h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .player p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .player.active p {
+            color: #27ae60;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .card:hover:not(.matched) {
+            transform: scale(1.05);
+        }
+
+        .card.flipped {
+            background: #ecf0f1;
+            color: #333;
+        }
+
+        .card.matched {
+            background: #27ae60;
+            color: white;
+            cursor: not-allowed;
+        }
+
+        .winner-message {
+            margin-top: 20px;
+            padding: 20px;
+            background: #d4edda;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 18px;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            font-weight: bold;
+            display: none;
+        }
+
+        .winner-message.active {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 20px;
+            }
+
+            .coin {
+                width: 100px;
+                height: 100px;
+                font-size: 40px;
+            }
+
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- MENU -->
+        <div id="menu">
+            <h1>🎮 Trol Games</h1>
+            <div class="menu-buttons">
+                <button class="menu-btn kop-munt" onclick="showGame('kopmunt')">🪙 Kop of Munt</button>
+                <button class="menu-btn rekenmachine" onclick="showGame('rekenmachine')">🧮 Rekenmachine</button>
+                <button class="menu-btn memory" onclick="showGame('memory')">🧠 Memory Game</button>
+            </div>
+        </div>
+
+        <!-- KOP OF MUNT GAME -->
+        <div id="kopmunt">
+            <h1>🪙 Kop of Munt</h1>
+            <div class="coin" id="coin">🪙</div>
+            <div class="result" id="result"></div>
+            <div class="info">
+                <p>Klik op het muntje om te gooien!</p>
+            </div>
+            <div class="stats">
+                <h3>Statistieken</h3>
+                <div class="stat-item">
+                    <span>Kop:</span>
+                    <span id="kopCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Munt:</span>
+                    <span id="muntCount">0</span>
+                </div>
+            </div>
+            <button class="reset-btn" onclick="resetKopMunt()">Reset Stats</button>
+            <button class="back-btn" onclick="backToMenu()">← Terug naar Menu</button>
+        </div>
+
+        <!-- REKENMACHINE GAME -->
+        <div id="rekenmachine">
+            <h1>🧮 Rekenmachine</h1>
+            <div class="display" id="display">0</div>
+            <div class="buttons">
+                <button class="clear calc-btn" onclick="clearDisplay()">C</button>
+                <button class="op calc-btn" onclick="appendOp('/')">÷</button>
+                <button class="op calc-btn" onclick="appendOp('*')">×</button>
+                
+                <button class="num calc-btn" onclick="append('7')">7</button>
+                <button class="num calc-btn" onclick="append('8')">8</button>
+                <button class="num calc-btn" onclick="append('9')">9</button>
+                <button class="op calc-btn" onclick="appendOp('-')">−</button>
+                
+                <button class="num calc-btn" onclick="append('4')">4</button>
+                <button class="num calc-btn" onclick="append('5')">5</button>
+                <button class="num calc-btn" onclick="append('6')">6</button>
+                <button class="op calc-btn" onclick="appendOp('+')">+</button>
+                
+                <button class="num calc-btn" onclick="append('1')">1</button>
+                <button class="num calc-btn" onclick="append('2')">2</button>
+                <button class="num calc-btn" onclick="append('3')">3</button>
+                <button class="op calc-btn" onclick="appendOp('.')">.</button>
+                
+                <button class="num calc-btn" onclick="append('0')">0</button>
+                <button class="equals calc-btn" onclick="calculate()">=</button>
+            </div>
+            <button class="back-btn" onclick="backToMenu()">← Terug naar Menu</button>
+        </div>
+
+        <!-- MEMORY GAME -->
+        <div id="memory">
+            <h1>🧠 Memory Game</h1>
+            <div class="score-board">
+                <div class="player active" id="player1">
+                    <h3>👤 Speler 1</h3>
+                    <p id="score1">0</p>
+                </div>
+                <div class="player" id="player2">
+                    <h3>👤 Speler 2</h3>
+                    <p id="score2">0</p>
+                </div>
+            </div>
+            <div class="game-board" id="gameBoard"></div>
+            <button class="reset-btn" onclick="resetMemory()">🔄 Nieuw Spel</button>
+            <div class="winner-message" id="winnerMessage"></div>
+            <button class="back-btn" onclick="backToMenu()">← Terug naar Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== MENU FUNCTIONS =====
+        function showGame(game) {
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById(game).classList.add('active');
+            
+            if (game === 'memory') {
+                initMemoryGame();
+            }
+        }
+
+        function backToMenu() {
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('kopmunt').classList.remove('active');
+            document.getElementById('rekenmachine').classList.remove('active');
+            document.getElementById('memory').classList.remove('active');
+            
+            resetKopMunt();
+            resetMemory();
+        }
+
+        // ===== KOP OF MUNT =====
+        const coin = document.getElementById('coin');
+        const result = document.getElementById('result');
+        const kopCount = document.getElementById('kopCount');
+        const muntCount = document.getElementById('muntCount');
+
+        let clicks = [];
+        let holdStart = null;
+        let kopWins = 0;
+        let muntWins = 0;
+
+        coin.addEventListener('click', () => {
+            clicks.push(Date.now());
+            clicks = clicks.filter(time => Date.now() - time < 2000);
+
+            if (clicks.length >= 3) {
+                flipCoin('kop');
+                clicks = [];
+                return;
+            }
+
+            const randomResult = Math.random() > 0.5 ? 'kop' : 'munt';
+            flipCoin(randomResult);
+        });
+
+        coin.addEventListener('mousedown', () => {
+            holdStart = Date.now();
+        });
+
+        coin.addEventListener('mouseup', () => {
+            if (holdStart) {
+                const holdTime = Date.now() - holdStart;
+                if (holdTime >= 3000) {
+                    flipCoin('munt');
+                    holdStart = null;
+                }
+            }
+        });
+
+        coin.addEventListener('mouseleave', () => {
+            holdStart = null;
+        });
+
+        function flipCoin(res) {
+            coin.classList.add('spinning');
+            
+            setTimeout(() => {
+                coin.classList.remove('spinning');
+                
+                if (res === 'kop') {
+                    coin.textContent = '👑';
+                    result.textContent = 'KOP! 👑';
+                    result.className = 'result kop';
+                    kopWins++;
+                    kopCount.textContent = kopWins;
+                } else {
+                    coin.textContent = '🌙';
+                    result.textContent = 'MUNT! 🌙';
+                    result.className = 'result munt';
+                    muntWins++;
+                    muntCount.textContent = muntWins;
+                }
+            }, 500);
+        }
+
+        function resetKopMunt() {
+            kopWins = 0;
+            muntWins = 0;
+            kopCount.textContent = '0';
+            muntCount.textContent = '0';
+            result.textContent = '';
+            coin.textContent = '🪙';
+        }
+
+        // ===== REKENMACHINE =====
+        let display = document.getElementById('display');
+        let input = '0';
+
+        function append(value) {
+            if (input === '0') {
+                input = value;
+            } else {
+                input += value;
+            }
+            display.textContent = input;
+        }
+
+        function appendOp(op) {
+            if (input === '' || input.endsWith('+') || input.endsWith('-') || input.endsWith('*') || input.endsWith('/') || input.endsWith('.')) {
+                return;
+            }
+            input += op;
+            display.textContent = input;
+        }
+
+        function calculate() {
+            if (input === '' || input.endsWith('+') || input.endsWith('-') || input.endsWith('*') || input.endsWith('/')) {
+                return;
+            }
+
+            display.textContent = '67';
+            input = '67';
+        }
+
+        function clearDisplay() {
+            input = '0';
+            display.textContent = '0';
+        }
+
+        // ===== MEMORY GAME =====
+        const emojis = ['🍎', '🍌', '🍊', '🍉', '🍓', '🥝', '🍒', '🍑'];
+        let cards = [...emojis, ...emojis];
+        let gameBoard = document.getElementById('gameBoard');
+        let score1 = 0;
+        let score2 = 0;
+        let firstCard = null;
+        let secondCard = null;
+        let lockBoard = false;
+
+        function initMemoryGame() {
+            gameBoard.innerHTML = '';
+            shuffleCards();
+            
+            cards.forEach((emoji, index) => {
+                const card = document.createElement('button');
+                card.className = 'card';
+                card.textContent = '?';
+                card.dataset.emoji = emoji;
+                card.dataset.index = index;
+                card.onclick = () => flipCardMemory(card);
+                gameBoard.appendChild(card);
+            });
+        }
+
+        function shuffleCards() {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+        }
+
+        function flipCardMemory(card) {
+            if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            card.classList.add('flipped');
+            card.textContent = card.dataset.emoji;
+
+            if (!firstCard) {
+                firstCard = card;
+            } else {
+                secondCard = card;
+                lockBoard = true;
+
+                if (firstCard.dataset.emoji === secondCard.dataset.emoji) {
+                    setTimeout(() => {
+                        firstCard.classList.add('matched');
+                        secondCard.classList.add('matched');
+                        
+                        score2++;
+                        document.getElementById('score2').textContent = score2;
+                        
+                        firstCard = null;
+                        secondCard = null;
+                        lockBoard = false;
+
+                        checkWinnerMemory();
+                    }, 600);
+                } else {
+                    setTimeout(() => {
+                        firstCard.classList.remove('flipped');
+                        secondCard.classList.remove('flipped');
+                        firstCard.textContent = '?';
+                        secondCard.textContent = '?';
+                        
+                        firstCard = null;
+                        secondCard = null;
+                        lockBoard = false;
+                    }, 600);
+                }
+            }
+        }
+
+        function checkWinnerMemory() {
+            const matched = document.querySelectorAll('.card.matched').length;
+            if (matched === cards.length) {
+                setTimeout(() => {
+                    let message = document.getElementById('winnerMessage');
+                    message.textContent = '🎉 Speler 2 wint!';
+                    message.classList.add('active');
+                }, 300);
+            }
+        }
+
+        function resetMemory() {
+            score1 = 0;
+            score2 = 0;
+            document.getElementById('score1').textContent = '0';
+            document.getElementById('score2').textContent = '0';
+            document.getElementById('winnerMessage').classList.remove('active');
+            firstCard = null;
+            secondCard = null;
+            lockBoard = false;
+        }
+    </script>
+</body>
+</html>
